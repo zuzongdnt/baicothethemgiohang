@@ -1,0 +1,151 @@
+@model IEnumerable<themgiohang.Models.SanPham>
+
+@{
+    ViewData["Title"] = "Danh sách Sản Phẩm";
+}
+
+<style>
+    /* Các style đặc thù cho trang danh sách sản phẩm dựa trên Design System */
+    
+    .product-card {
+        background: #ffffff;
+        border: 3px solid var(--pencil-black);
+        /* Dùng viền wobbly (rung lắc) từ layout */
+        border-radius: var(--wobbly-radius-md);
+        box-shadow: 5px 5px 0px 0px var(--pencil-black);
+        transition: all 0.2s ease;
+        position: relative;
+        /* Thêm padding top lớn hơn chút để chừa chỗ cho miếng băng dính */
+        padding-top: 20px; 
+    }
+
+    /* Hiệu ứng nhấc lên và nghiêng nhẹ khi hover vào card */
+    .product-card:hover {
+        transform: translateY(-5px) rotate(-1deg);
+        box-shadow: 8px 8px 0px 0px var(--pencil-black);
+    }
+
+    /* Miếng băng dính giả (Tape effect) */
+    .card-tape {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-3deg);
+        width: 100px;
+        height: 30px;
+        background-color: rgba(0, 0, 0, 0.15); /* Màu xám trong suốt */
+        backdrop-filter: blur(2px);
+        border-radius: 2px 5px 3px 4px;
+        z-index: 10;
+        pointer-events: none; /* Không cản trở việc click */
+    }
+
+    /* Đổi màu tape cho các card chẵn để trông tự nhiên hơn */
+    .col:nth-child(even) .card-tape {
+        transform: translateX(-50%) rotate(2deg);
+        width: 80px;
+    }
+
+    /* Nút Tạo mới đặc biệt (nổi bật như giấy ghi chú) */
+    .btn-create-new {
+        background-color: #fff9c4 !important; /* Post-it yellow */
+        transform: rotate(-1deg);
+    }
+    
+    /* Nút Mua ngay (màu đỏ) */
+    .btn-buy-now {
+        background-color: var(--marker-red);
+        color: white;
+    }
+    .btn-buy-now:hover {
+        background-color: var(--pencil-black);
+        color: white;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-5 mt-4">
+    <h1 class="brand-font" style="font-size: 3rem; transform: rotate(-2deg); text-shadow: 2px 2px 0px rgba(0,0,0,0.1);">
+        <i class="bi bi-box-seam me-2"></i>Kho Báu Zuzong
+    </h1>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="hand-drawn-btn btn-create-new fs-5">
+            <i class="bi bi-plus-circle-dotted me-2"></i> Thêm món mới
+        </a>
+    }
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-5 pb-5">
+    @foreach (var item in Model) {
+        <div class="col">
+            <div class="card h-100 product-card" 
+                 onclick="window.location.href='@Url.Action("Details", new { id = item.MaSp })'" 
+                 style="cursor: pointer;">
+                
+                <div class="card-tape"></div>
+
+               <img src="@item.HinhAnh" class="card-img-top p-3" alt="@item.TenSp" style="height: 200px; object-fit: contain;" />
+
+                <div class="card-body d-flex flex-column mt-2">
+                    <h3 class="card-title brand-font text-truncate" title="@item.TenSp" style="color: var(--pen-blue);">
+                        @item.TenSp
+                    </h3>
+                    
+                    <div class="mt-3 mb-4 fw-bold" style="font-size: 1.25rem;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span><i class="bi bi-tag-fill me-1"></i> Giá:</span>
+                            <span class="text-danger" style="font-size: 1.4rem;">@item.GiaBan</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted"><i class="bi bi-inboxes me-1"></i> Kho:</span>
+                            @if (item.SoLuongTon > 0)
+                            {
+                                <span class="text-success">Còn hàng</span>
+                            }
+                            else
+                            {
+                                <span class="text-danger">Hết hàng</span>
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="mt-auto pt-3 border-top" style="border-top-style: dashed !important; border-top-color: var(--pencil-black) !important;" onclick="event.stopPropagation();">
+                        <div class="d-flex justify-content-between gap-2 mt-3">
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.MaSp" class="hand-drawn-btn text-center flex-fill" style="background-color: #e5e0d8;">
+                                    <i class="bi bi-pencil me-1"></i> Sửa
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.MaSp" class="hand-drawn-btn btn-buy-now text-center flex-fill">
+                                    <i class="bi bi-trash me-1"></i> Xóa
+                                </a>
+                            }
+                            else
+                            {
+                                @if (item.SoLuongTon > 0)
+                                {
+                                    <a asp-controller="Cart" asp-action="AddToCart" asp-route-id="@item.MaSp" class="hand-drawn-btn flex-fill text-center px-1" title="Thêm giỏ hàng">
+                                        <i class="bi bi-cart-plus fs-5"></i> Thêm
+                                    </a>
+                                    <button class="hand-drawn-btn btn-buy-now flex-fill text-center px-1">
+                                        <i class="bi bi-bag-check fs-5"></i> Mua ngay
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="hand-drawn-btn flex-fill text-center px-1 text-muted" style="background-color: #f8f9fa; cursor: not-allowed;" disabled>
+                                        <i class="bi bi-cart-x fs-5"></i> Hết
+                                    </button>
+                                    <button class="hand-drawn-btn flex-fill text-center px-1 text-white" style="background-color: #6c757d; border-color: #6c757d; cursor: not-allowed;" disabled>
+                                        <i class="bi bi-bag-x fs-5"></i> Tạm hết
+                                    </button>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

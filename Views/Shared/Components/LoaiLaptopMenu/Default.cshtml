@@ -1,0 +1,23 @@
+@model IEnumerable<themgiohang.Models.LoaiLaptop>
+
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle text-dark" href="#" data-bs-toggle="dropdown">
+        Sản phẩm
+    </a>
+    <ul class="dropdown-menu">
+        <li>
+            <a class="dropdown-item" asp-controller="SanPham" asp-action="Index">Tất cả</a>
+        </li>
+        @foreach (var loai in Model)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="SanPham"
+                   asp-action="Index"
+                   asp-route-maLoai="@loai.MaLoai">
+                    @loai.TenLoai
+                </a>
+            </li>
+        }
+    </ul>
+</li>

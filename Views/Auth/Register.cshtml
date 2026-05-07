@@ -1,0 +1,188 @@
+@model themgiohang.Models.TaiKhoan
+
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<style>
+    /* Kế thừa phong cách vẽ tay */
+    .register-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .register-card {
+        background: #ffffff;
+        border: 3px solid var(--pencil-black, #2c2c2c);
+        /* Viền wobbly (rung lắc) */
+        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        box-shadow: 8px 8px 0px 0px var(--pencil-black, #2c2c2c);
+        position: relative;
+        padding: 3rem 2.5rem;
+        width: 100%;
+        max-width: 550px;
+        /* Đặt form hơi nghiêng về bên trái một chút */
+        transform: rotate(-1deg);
+    }
+
+    /* Miếng băng dính */
+    .card-tape {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%) rotate(2deg);
+        width: 110px;
+        height: 35px;
+        background-color: rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(2px);
+        border-radius: 2px 5px 3px 4px;
+        z-index: 10;
+    }
+
+    /* Ô nhập liệu vẽ tay */
+    .hand-drawn-input {
+        width: 100%;
+        padding: 10px 15px;
+        background-color: #fafafa;
+        border: 2px solid var(--pencil-black, #2c2c2c);
+        /* Hơi méo một chút */
+        border-radius: 3px 10px 5px 8px;
+        font-family: inherit;
+        font-size: 1.1rem;
+        transition: all 0.2s;
+        box-shadow: inset 2px 2px 0px rgba(0,0,0,0.03);
+    }
+
+    .hand-drawn-input:focus {
+        outline: none;
+        background-color: #ffffff;
+        border-color: #198754; /* Màu xanh lá (marker-green) */
+        /* Khi nhấn vào sẽ có bóng xanh lá */
+        box-shadow: 4px 4px 0px 0px rgba(25, 135, 84, 0.2);
+        transform: translateY(-2px);
+    }
+
+    /* Nút bấm vẽ tay */
+    .hand-drawn-btn-success {
+        border: 2px solid var(--pencil-black, #2c2c2c);
+        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        padding: 12px 20px;
+        font-weight: bold;
+        font-size: 1.2rem;
+        transition: all 0.2s;
+        background-color: #198754; /* Màu xanh lá bút lông */
+        color: white;
+        width: 100%;
+    }
+
+    .hand-drawn-btn-success:hover {
+        transform: translateY(-3px) rotate(1deg);
+        box-shadow: 5px 5px 0px 0px var(--pencil-black, #2c2c2c);
+        color: white;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--pencil-black, #2c2c2c);
+        font-size: 1.1rem;
+        margin-bottom: 0.3rem;
+    }
+
+    /* Style cho chữ lỗi giống giáo viên chấm bài */
+    .text-danger {
+        color: var(--marker-red, #dc3545) !important;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+    
+    /* Khung báo lỗi tổng nếu có */
+    .validation-summary-errors {
+        background-color: #fff0f0;
+        border: 2px dashed var(--marker-red, #dc3545);
+        padding: 15px;
+        border-radius: 5px 15px 5px 15px;
+        margin-bottom: 20px;
+        transform: rotate(1deg);
+        color: var(--marker-red, #dc3545);
+    }
+    .validation-summary-errors ul {
+        margin-bottom: 0;
+        padding-left: 20px;
+    }
+</style>
+
+<div class="container pb-5">
+    <div class="register-wrapper">
+        <div class="register-card">
+            <div class="card-tape"></div>
+
+            <h2 class="brand-font text-center mb-4" style="color: var(--pencil-black, #2c2c2c); font-size: 2.2rem;">
+                <i class="bi bi-person-lines-fill me-2"></i>Mở thẻ thành viên
+            </h2>
+
+            <form asp-controller="Auth" asp-action="Register" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger font-weight-bold"></div>
+
+                <div class="mb-3">
+                    <label asp-for="TenDangNhap" class="form-label">
+                        <i class="bi bi-person me-1"></i> Tên đăng nhập <span class="text-danger fw-bold">*</span>
+                    </label>
+                    <input asp-for="TenDangNhap" class="hand-drawn-input" placeholder="Tên gọi cho ngầu..." required />
+                    <span asp-validation-for="TenDangNhap" class="text-danger d-block mt-1"><i class="bi bi-arrow-return-right"></i> </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="MatKhau" class="form-label">
+                        <i class="bi bi-key me-1"></i> Mật khẩu <span class="text-danger fw-bold">*</span>
+                    </label>
+                    <input asp-for="MatKhau" type="password" class="hand-drawn-input" placeholder="Chìa khóa bí mật..." required />
+                    <span asp-validation-for="MatKhau" class="text-danger d-block mt-1"><i class="bi bi-arrow-return-right"></i> </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HoTen" class="form-label">
+                        <i class="bi bi-card-text me-1"></i> Họ và tên <span class="text-danger fw-bold">*</span>
+                    </label>
+                    <input asp-for="HoTen" class="hand-drawn-input" placeholder="Tên thật của bạn..." required />
+                    <span asp-validation-for="HoTen" class="text-danger d-block mt-1"><i class="bi bi-arrow-return-right"></i> </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">
+                        <i class="bi bi-envelope me-1"></i> Email <span class="text-danger fw-bold">*</span>
+                    </label>
+                    <input asp-for="Email" type="email" class="hand-drawn-input" placeholder="Hòm thư điện tử..." required />
+                    <span asp-validation-for="Email" class="text-danger d-block mt-1"><i class="bi bi-arrow-return-right"></i> </span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="SoDienThoai" class="form-label">
+                        <i class="bi bi-telephone me-1"></i> Số điện thoại
+                    </label>
+                    <input asp-for="SoDienThoai" class="hand-drawn-input" placeholder="Để shipper gọi giao hàng..." />
+                    <span asp-validation-for="SoDienThoai" class="text-danger d-block mt-1"><i class="bi bi-arrow-return-right"></i> </span>
+                </div>
+
+                <div class="d-grid gap-2 mb-4 mt-2">
+                    <button type="submit" class="hand-drawn-btn-success">
+                        <i class="bi bi-check2-circle me-1"></i> Hoàn tất đăng ký
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center pt-3 border-top" style="border-top-style: dashed !important; border-top-color: #d1d1d1 !important;">
+                <span class="fs-5 text-muted">Đã là người nhà rồi? </span>
+                <a asp-controller="Auth" asp-action="Login" class="fs-5 fw-bold" style="color: var(--pen-blue, #204080); text-decoration: underline; text-decoration-style: wobbly;">
+                    Trở về Đăng nhập
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,417 @@
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject themgiohang.Models.QuanLyThietBiContext _context
+
+@{
+    int cartCount = 0;
+    
+    // Chỉ đếm khi user đã đăng nhập
+    if (User.Identity.IsAuthenticated)
+    {
+        var username = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var gioHang = _context.GioHangs.FirstOrDefault(g => g.TenDangNhap == username);
+        
+        if (gioHang != null)
+        {
+            cartCount = _context.ChiTietGioHangs
+                .Where(c => c.MaGioHang == gioHang.MaGioHang)
+                .Sum(c => c.SoLuong);
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Zuzong Store</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/themgiohang.styles.css" asp-append-version="true" />
+
+    <style>
+        /* =========================================================
+           HAND-DRAWN DESIGN SYSTEM TOKENS
+           ========================================================= */
+        :root {
+            --paper-bg: #fdfbf7;
+            --pencil-black: #2d2d2d;
+            --muted-paper: #e5e0d8;
+            --marker-red: #ff4d4d;
+            --pen-blue: #2d5da1;
+            
+            /* Góc bo lộn xộn đặc trưng */
+            --wobbly-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            --wobbly-radius-md: 15px 225px 15px 255px / 255px 15px 225px 15px;
+            --wobbly-circle: 50% 40% 60% 40% / 40% 50% 40% 60%;
+        }
+
+        body {
+            background-color: var(--paper-bg);
+            /* Họa tiết chấm bi của giấy sổ tay */
+            background-image: radial-gradient(var(--muted-paper) 1px, transparent 1px);
+            background-size: 24px 24px;
+            font-family: 'Patrick Hand', cursive;
+            color: var(--pencil-black);
+            font-size: 1.15rem;
+        }
+
+        h1, h2, h3, h4, h5, h6, .brand-font {
+            font-family: 'Kalam', cursive;
+            font-weight: 700;
+        }
+
+        /* Viền nét chì và bóng đổ cứng */
+        .hand-drawn-box {
+            background: #ffffff;
+            border: 3px solid var(--pencil-black);
+            border-radius: var(--wobbly-radius);
+            box-shadow: 4px 4px 0px 0px var(--pencil-black);
+            transition: all 0.2s ease-in-out;
+        }
+
+        /* Nút bấm tương tác */
+        .hand-drawn-btn {
+            background: #ffffff;
+            color: var(--pencil-black);
+            border: 3px solid var(--pencil-black);
+            border-radius: var(--wobbly-radius-md);
+            box-shadow: 4px 4px 0px 0px var(--pencil-black);
+            font-family: 'Patrick Hand', cursive;
+            font-weight: 600;
+            padding: 8px 20px;
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .hand-drawn-btn:hover {
+            background-color: var(--marker-red);
+            color: #ffffff !important;
+            box-shadow: 2px 2px 0px 0px var(--pencil-black);
+            transform: translate(2px, 2px);
+        }
+
+        .hand-drawn-btn:active {
+            box-shadow: 0px 0px 0px 0px var(--pencil-black);
+            transform: translate(4px, 4px);
+        }
+
+        /* =========================================================
+           COMPONENT STYLING
+           ========================================================= */
+        
+        /* Navbar */
+        .navbar-custom {
+            margin: 20px auto;
+            max-width: 1200px;
+            padding: 15px 25px;
+        }
+        
+        .navbar-brand {
+            font-size: 2rem;
+            color: var(--marker-red) !important;
+            transform: rotate(-2deg);
+            display: inline-block;
+            text-shadow: 2px 2px 0px var(--pencil-black);
+        }
+        
+        .navbar-brand:hover {
+            transform: rotate(2deg) scale(1.05);
+            transition: transform 0.2s;
+        }
+
+        .nav-link {
+            color: var(--pencil-black) !important;
+            font-size: 1.25rem;
+            position: relative;
+        }
+
+        .nav-link:hover::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background-color: var(--marker-red);
+            border-radius: var(--wobbly-radius);
+            transform: rotate(-1deg);
+        }
+
+        /* Search Box */
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+        .search-input {
+            border: 3px solid var(--pencil-black);
+            border-radius: var(--wobbly-radius);
+            padding: 8px 15px 8px 45px;
+            width: 100%;
+            font-family: 'Patrick Hand', cursive;
+            background: #ffffff;
+            box-shadow: 4px 4px 0px 0px rgba(45,45,45,0.1);
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--pen-blue);
+            box-shadow: 4px 4px 0px 0px var(--pen-blue);
+        }
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pencil-black);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Cart Badge */
+        .cart-wrapper {
+            color: var(--pencil-black);
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        .cart-wrapper:hover {
+            color: var(--marker-red);
+        }
+        .cart-badge {
+            position: absolute;
+            top: -10px;
+            right: -15px;
+            background-color: var(--marker-red);
+            color: white;
+            border-radius: var(--wobbly-circle);
+            padding: 2px 8px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 2px solid var(--pencil-black);
+            transform: rotate(5deg);
+        }
+
+        /* Footer */
+        .footer-handdrawn {
+            background: #ffffff;
+            border-top: 4px dashed var(--pencil-black);
+            padding: 40px 0;
+            margin-top: 60px;
+            position: relative;
+        }
+        
+        .social-icon {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 45px;
+            height: 45px;
+            border: 3px solid var(--pencil-black);
+            border-radius: var(--wobbly-circle);
+            color: var(--pencil-black);
+            font-size: 1.5rem;
+            box-shadow: 3px 3px 0px 0px var(--pencil-black);
+            transition: all 0.2s;
+        }
+        
+        .social-icon:hover {
+            background: var(--pen-blue);
+            color: white;
+            transform: translateY(-3px) rotate(-10deg);
+            box-shadow: 5px 5px 0px 0px var(--pencil-black);
+        }
+
+        /* Scroll To Top Button */
+        #scrollToTopBtn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background-color: #ffffff;
+            color: var(--pencil-black);
+            border: 3px solid var(--pencil-black);
+            border-radius: var(--wobbly-circle);
+            box-shadow: 4px 4px 0px 0px var(--pencil-black);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+        }
+
+        #scrollToTopBtn.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        #scrollToTopBtn:hover {
+            background-color: var(--marker-red);
+            color: white;
+            box-shadow: 2px 2px 0px 0px var(--pencil-black);
+            transform: translateY(2px) scale(1.1);
+        }
+        
+        #scrollToTopBtn:active {
+            box-shadow: 0px 0px 0px 0px var(--pencil-black);
+            transform: translateY(6px) scale(1.1);
+        }
+        
+        /* Dropdown style fix for wobbly design */
+        .dropdown-menu {
+            border: 3px solid var(--pencil-black);
+            border-radius: var(--wobbly-radius-md);
+            box-shadow: 6px 6px 0px 0px rgba(45,45,45,0.2);
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light hand-drawn-box navbar-custom mb-5">
+            <div class="container-fluid">
+                <a class="navbar-brand brand-font" asp-area="" asp-controller="Home" asp-action="Index">ZUZONG</a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation" style="border: 2px solid var(--pencil-black); border-radius: var(--wobbly-radius);">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between align-items-center">
+                    
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link fw-bold" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        
+                        @await Component.InvokeAsync("LoaiLaptopMenu")
+                    </ul>
+
+                    <form class="search-container mx-auto my-3 my-lg-0" asp-controller="SanPham" asp-action="Index" method="get">
+                        <i class="bi bi-search search-icon"></i>
+                        <input class="search-input" type="text" name="keyword" placeholder="Bạn muốn tìm gì...">
+                    </form>
+
+                    <ul class="navbar-nav ms-auto align-items-center flex-row gap-4 mt-2 mt-lg-0 justify-content-center">
+                        
+                        <li class="nav-item">
+                            <a asp-controller="Cart" asp-action="Index" class="cart-wrapper">
+                                <span class="me-2 fs-5">Giỏ hàng</span>
+                                <div class="position-relative">
+                                    <i class="bi bi-cart3 fs-3" style="stroke-width: 2.5px;"></i>
+                                    <span class="cart-badge">@cartCount</span>
+                                </div>
+                            </a>
+                        </li>
+
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle hand-drawn-btn" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="me-2">@User.Identity.Name</span>
+                                    <i class="bi bi-person-circle fs-5"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="TaiKhoan" asp-action="Index"><i class="bi bi-people me-2"></i>Quản lý tài khoản</a></li>
+                                        <li><hr class="dropdown-divider" style="border-top: 2px dashed var(--pencil-black);"></li>
+                                    }
+                                    <li><a class="dropdown-item text-danger fw-bold" asp-controller="Auth" asp-action="Logout"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="hand-drawn-btn" asp-controller="Auth" asp-action="Login">
+                                    <span class="me-2">Đăng nhập</span>
+                                    <i class="bi bi-box-arrow-in-right fs-5"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    <div class="container" style="max-width: 1200px;">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <button id="scrollToTopBtn" title="Cuộn lên đầu trang">
+        <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <footer class="footer-handdrawn text-center">
+        <div class="container">
+            <h3 class="brand-font mb-3" style="font-size: 2rem;">Zuzong Store</h3>
+            <p class="mb-4 fw-bold" style="font-size: 1.2rem;">
+                <i class="bi bi-geo-alt-fill text-danger me-1"></i> Nam Cần Thơ, Cần Thơ, Việt Nam
+            </p>
+            
+            <div class="mb-4">
+                <a href="#" class="social-icon mx-2" title="Facebook">
+                    <i class="bi bi-facebook"></i>
+                </a>
+                </div>
+
+            <div class="text-muted fw-bold">
+                &copy; 2026 - Vẽ bằng bút chì bởi Zuzong - <a asp-area="" asp-controller="Home" asp-action="Privacy" style="color: var(--pen-blue); text-decoration: underline wavy;">Privacy</a>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var scrollToTopBtn = document.getElementById("scrollToTopBtn");
+            
+            // Hiện nút khi cuộn xuống 300px
+            window.addEventListener("scroll", function() {
+                if (window.pageYOffset > 300) {
+                    scrollToTopBtn.classList.add("show");
+                } else {
+                    scrollToTopBtn.classList.remove("show");
+                }
+            });
+
+            // Xử lý sự kiện click cuộn mượt mà
+            scrollToTopBtn.addEventListener("click", function(e) {
+                e.preventDefault();
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

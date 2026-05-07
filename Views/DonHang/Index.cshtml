@@ -1,0 +1,59 @@
+@model IEnumerable<themgiohang.Models.DonHang>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.NgayTao)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TongTien)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TrangThai)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DiaChiGiao)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TenDangNhapNavigation)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.NgayTao)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TongTien)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TrangThai)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.DiaChiGiao)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TenDangNhapNavigation.TenDangNhap)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.MaDonHang">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.MaDonHang">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.MaDonHang">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

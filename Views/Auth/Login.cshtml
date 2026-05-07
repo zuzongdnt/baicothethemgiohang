@@ -1,0 +1,144 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<style>
+    /* Kế thừa phong cách vẽ tay */
+    .login-wrapper {
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .login-card {
+        background: #ffffff;
+        border: 3px solid var(--pencil-black, #2c2c2c);
+        /* Viền wobbly (rung lắc) */
+        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        box-shadow: 8px 8px 0px 0px var(--pencil-black, #2c2c2c);
+        position: relative;
+        padding: 3rem 2.5rem;
+        width: 100%;
+        max-width: 450px;
+        /* Đặt form hơi nghiêng một chút cho tự nhiên */
+        transform: rotate(1deg);
+    }
+
+    /* Miếng băng dính */
+    .card-tape {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-3deg);
+        width: 100px;
+        height: 35px;
+        background-color: rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(2px);
+        border-radius: 2px 5px 3px 4px;
+        z-index: 10;
+    }
+
+    /* Ô nhập liệu vẽ tay */
+    .hand-drawn-input {
+        width: 100%;
+        padding: 12px 15px;
+        background-color: #fafafa;
+        border: 2px solid var(--pencil-black, #2c2c2c);
+        /* Hơi méo một chút */
+        border-radius: 3px 10px 5px 8px;
+        font-family: inherit;
+        font-size: 1.1rem;
+        transition: all 0.2s;
+        box-shadow: inset 2px 2px 0px rgba(0,0,0,0.03);
+    }
+
+    .hand-drawn-input:focus {
+        outline: none;
+        background-color: #ffffff;
+        border-color: var(--pen-blue, #204080);
+        /* Khi nhấn vào sẽ có bóng xanh */
+        box-shadow: 4px 4px 0px 0px rgba(32, 64, 128, 0.2);
+        transform: translateY(-2px);
+    }
+
+    /* Nút bấm vẽ tay */
+    .hand-drawn-btn {
+        border: 2px solid var(--pencil-black, #2c2c2c);
+        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        padding: 10px 20px;
+        font-weight: bold;
+        font-size: 1.2rem;
+        transition: all 0.2s;
+        background-color: var(--pen-blue, #204080);
+        color: white;
+        width: 100%;
+    }
+
+    .hand-drawn-btn:hover {
+        transform: translateY(-3px) rotate(-1deg);
+        box-shadow: 5px 5px 0px 0px var(--pencil-black, #2c2c2c);
+        color: white;
+    }
+
+    /* Thông báo lỗi như tờ giấy nháp bị gạch đỏ */
+    .error-note {
+        background-color: #fff0f0;
+        border: 2px dashed var(--marker-red, #dc3545);
+        color: var(--marker-red, #dc3545);
+        padding: 12px;
+        border-radius: 2px 10px 3px 15px;
+        transform: rotate(-1deg);
+        font-weight: bold;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--pencil-black, #2c2c2c);
+        font-size: 1.1rem;
+    }
+</style>
+
+<div class="container pb-5">
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="card-tape"></div>
+
+            <h2 class="brand-font text-center mb-4" style="color: var(--pencil-black, #2c2c2c); font-size: 2.5rem;">
+                <i class="bi bi-person-badge me-2"></i>Đăng nhập
+            </h2>
+
+            @* Hiển thị thông báo lỗi (Design theo dạng giấy nháp lỗi) *@
+            @if (ViewBag.Error != null)
+            {
+                <div class="error-note text-center mb-4 shadow-sm">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> @ViewBag.Error
+                </div>
+            }
+
+            <form asp-controller="Auth" asp-action="Login" method="post">
+                <div class="mb-4">
+                    <label class="form-label"><i class="bi bi-person me-1"></i> Tên đăng nhập</label>
+                    <input type="text" name="TenDangNhap" class="hand-drawn-input" required placeholder="Nhập tên đăng nhập của bạn..." />
+                </div>
+                <div class="mb-5">
+                    <label class="form-label"><i class="bi bi-key me-1"></i> Mật khẩu</label>
+                    <input type="password" name="MatKhau" class="hand-drawn-input" required placeholder="Nhập mật khẩu..." />
+                </div>
+                
+                <div class="d-grid gap-2 mb-4">
+                    <button type="submit" class="hand-drawn-btn">
+                        Vào trong thôi! <i class="bi bi-box-arrow-in-right ms-1"></i>
+                    </button>
+                </div>
+            </form>
+            
+            <div class="text-center pt-3 border-top" style="border-top-style: dashed !important; border-top-color: #d1d1d1 !important;">
+                <span class="fs-5 text-muted">Chưa có thẻ thành viên? </span>
+                <a asp-controller="Auth" asp-action="Register" class="fs-5 fw-bold" style="color: var(--marker-red, #dc3545); text-decoration: underline; text-decoration-style: wobbly;">
+                    Đăng ký ngay
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

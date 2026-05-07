@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Thanh toán";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Thông tin giao hàng</h4>
+            </div>
+            <div class="card-body">
+                <h5 class="text-primary mb-4">Tổng số tiền cần thanh toán: <strong class="text-danger">@ViewBag.TongTien?.ToString("#,##0") đ</strong></h5>
+
+                <form asp-controller="DonHang" asp-action="Checkout" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nhập địa chỉ giao hàng của bạn <span class="text-danger">*</span></label>
+                        <textarea name="DiaChiGiao" class="form-control" rows="3" required placeholder="Ví dụ: 123 Đường ABC, Phường X, Quận Y..."></textarea>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">Xác nhận Đặt Hàng</button>
+                        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">Quay lại Giỏ hàng</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,176 @@
+﻿@model IEnumerable<themgiohang.Models.SanPham>
+
+@{
+    ViewData["Title"] = "Trang chủ - Kho Báu Zuzong";
+}
+
+<style>
+    /* Hero Section */
+    .hero-container {
+        padding: 4rem 0;
+        text-align: center;
+        position: relative;
+    }
+
+    .hero-title {
+        font-size: 5rem;
+        font-family: var(--brand-font, 'Comic Sans MS', cursive);
+        color: var(--pencil-black, #2c2c2c);
+        transform: rotate(-2deg);
+        display: inline-block;
+        text-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+    }
+
+    /* About Shop Cards (Post-it Style) */
+    .intro-card {
+        padding: 2rem;
+        border: 2px solid #2c2c2c;
+        box-shadow: 5px 5px 0px 0px #2c2c2c;
+        transition: all 0.3s;
+        height: 100%;
+    }
+
+    .intro-card:hover {
+        transform: scale(1.05) rotate(0deg) !important;
+    }
+
+    .bg-yellow { background-color: #fff9c4; transform: rotate(1deg); }
+    .bg-blue { background-color: #cce5ff; transform: rotate(-1.5deg); }
+    .bg-green { background-color: #d4edda; transform: rotate(1.2deg); }
+
+    /* Product Section */
+    .section-title {
+        font-family: var(--brand-font, 'Comic Sans MS', cursive);
+        font-size: 2.5rem;
+        margin-bottom: 2rem;
+        border-bottom: 3px dashed #2c2c2c;
+        display: inline-block;
+        padding-bottom: 10px;
+    }
+
+    .product-card {
+        background: #ffffff;
+        border: 3px solid #2c2c2c;
+        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        box-shadow: 6px 6px 0px 0px #2c2c2c;
+        transition: all 0.2s;
+        position: relative;
+        padding-top: 15px;
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 10px 10px 0px 0px #2c2c2c;
+    }
+
+    .card-tape {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-3deg);
+        width: 80px;
+        height: 25px;
+        background-color: rgba(0, 0, 0, 0.15);
+        border-radius: 2px;
+        z-index: 5;
+    }
+
+    .hand-drawn-btn {
+        border: 2px solid #2c2c2c;
+        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        padding: 10px 25px;
+        font-weight: bold;
+        text-decoration: none;
+        color: #2c2c2c;
+        display: inline-block;
+        transition: all 0.2s;
+    }
+
+    .hand-drawn-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 4px 4px 0px 0px #2c2c2c;
+        color: #2c2c2c;
+    }
+</style>
+
+<div class="hero-container">
+    <h1 class="hero-title">Kho Báu Zuzong</h1>
+    <p class="fs-4 mt-3" style="font-family: 'Courier New', Courier, monospace;">
+        - Nơi những chiếc Laptop tìm thấy chủ nhân đích thực -
+    </p>
+    <div class="mt-4">
+        <a asp-controller="SanPham" asp-action="Index" class="hand-drawn-btn fs-5" style="background-color: #ff8080; color: white;">
+            Săn báu vật ngay! <i class="bi bi-arrow-right-short"></i>
+        </a>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-4">
+            <div class="intro-card bg-yellow">
+                <i class="bi bi-gem fs-1"></i>
+                <h3 class="brand-font mt-3">Hàng Tuyển</h3>
+                <p>Mỗi món đồ trong kho đều được Zuzong soi xét kỹ lưỡng từng con ốc trước khi lên kệ.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="intro-card bg-blue">
+                <i class="bi bi-lightning-charge fs-1"></i>
+                <h3 class="brand-font mt-3">Ship Cấp Tốc</h3>
+                <p>Nhanh như một nét vẽ nguệch ngoạc. Chốt đơn là shipper nổ máy đứng chờ trước cổng.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="intro-card bg-green">
+                <i class="bi bi-heart fs-1"></i>
+                <h3 class="brand-font mt-3">Hỗ Trợ Tận Tâm</h3>
+                <p>Dù bạn không mua, Zuzong vẫn sẵn lòng ngồi vẽ đường cấu hình cho bạn hiểu từ A-Z.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5 pt-5">
+    <div class="text-center mb-5">
+        <h2 class="section-title">🔥 Báu vật đang "HOT"</h2>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-3 g-5">
+        @if (Model != null)
+        {
+            @foreach (var item in Model.Take(3)) // Chỉ lấy 3 sản phẩm tiêu biểu
+            {
+                <div class="col">
+                    <div class="card h-100 product-card" style="cursor: pointer;" onclick="window.location.href='@Url.Action("Details", "SanPham", new { id = item.MaSp })'">
+                        <div class="card-tape"></div>
+                        <img src="@item.HinhAnh" class="card-img-top p-4" style="height: 220px; object-fit: contain;" />
+                        <div class="card-body text-center">
+                            <h4 class="brand-font" style="color: #204080;">@item.TenSp</h4>
+                            <p class="text-danger fw-bold fs-5">@item.GiaBan</p>
+                            <span class="badge bg-light text-dark border">Cấu hình khủng</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="text-center mt-5">
+        <a asp-controller="SanPham" asp-action="Index" class="fs-5 fw-bold" style="color: #2c2c2c; text-decoration: underline; text-underline-offset: 8px;">
+            Xem tất cả báu vật trong kho <i class="bi bi-chevron-double-right"></i>
+        </a>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="p-5 text-center" style="border: 4px dashed #ccc; border-radius: 50px;">
+        <h2 class="brand-font">Mọi thắc mắc hãy cứ gọi cho Zuzong</h2>
+        <p class="fs-5 mt-3"><i class="bi bi-telephone-fill me-2"></i> Hotline: 090x xxx xxx (Phục vụ 24/7)</p>
+        <div class="d-flex justify-content-center gap-4 mt-3">
+            <i class="bi bi-facebook fs-3"></i>
+            <i class="bi bi-instagram fs-3"></i>
+            <i class="bi bi-tiktok fs-3"></i>
+        </div>
+    </div>
+</div>

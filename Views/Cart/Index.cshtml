@@ -1,0 +1,180 @@
+@model IEnumerable<themgiohang.Models.ChiTietGioHang>
+
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+}
+
+<style>
+    /* Kế thừa phong cách vẽ tay */
+    .cart-card {
+        background: #ffffff;
+        border: 3px solid var(--pencil-black, #2c2c2c);
+        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        box-shadow: 8px 8px 0px 0px var(--pencil-black, #2c2c2c);
+        position: relative;
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+
+    .card-tape {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%) rotate(2deg);
+        width: 120px;
+        height: 35px;
+        background-color: rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(2px);
+        border-radius: 2px 5px 3px 4px;
+        z-index: 10;
+    }
+
+    /* Bảng giỏ hàng nét đứt */
+    .hand-drawn-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .hand-drawn-table th {
+        font-family: var(--brand-font, 'Comic Sans MS', cursive);
+        font-size: 1.2rem;
+        border-bottom: 3px solid var(--pencil-black, #2c2c2c);
+        padding: 15px 10px;
+        color: var(--pen-blue, #204080);
+    }
+
+    .hand-drawn-table td {
+        padding: 15px 10px;
+        border-bottom: 2px dashed #d1d1d1;
+        vertical-align: middle;
+    }
+
+    .hand-drawn-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Các nút bấm vẽ tay */
+    .hand-drawn-btn {
+        border: 2px solid #2c2c2c;
+        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        padding: 8px 20px;
+        text-decoration: none;
+        color: #2c2c2c;
+        font-weight: bold;
+        transition: all 0.2s;
+        display: inline-block;
+        background-color: #fff;
+    }
+
+    .hand-drawn-btn:hover {
+        transform: translateY(-3px) rotate(-1deg);
+        box-shadow: 4px 4px 0px 0px #2c2c2c;
+        color: #2c2c2c;
+    }
+
+    .btn-delete { background-color: #ffcccc; color: #cc0000; padding: 5px 15px; }
+    .btn-continue { background-color: #e5e0d8; }
+    .btn-checkout { background-color: var(--marker-red, #dc3545); color: white !important; }
+    .btn-checkout:hover { color: white !important; }
+
+    /* Giao diện khi giỏ hàng trống (Giấy note vàng) */
+    .empty-cart-note {
+        background-color: #fff9c4;
+        border: 2px solid #2c2c2c;
+        border-radius: 2px 15px 3px 15px;
+        box-shadow: 5px 5px 0px 0px rgba(0,0,0,0.1);
+        padding: 3rem;
+        transform: rotate(1deg);
+        max-width: 500px;
+        margin: 4rem auto;
+        position: relative;
+    }
+</style>
+
+<div class="container pb-5">
+    <div class="d-flex align-items-center mt-4 mb-3">
+        <h1 class="brand-font" style="transform: rotate(-2deg); text-shadow: 2px 2px 0px rgba(0,0,0,0.1); color: var(--pencil-black, #2c2c2c);">
+            <i class="bi bi-cart3 me-2"></i> Túi đồ của bạn
+        </h1>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="cart-card">
+            <div class="card-tape"></div>
+            
+            <div class="table-responsive">
+                <table class="hand-drawn-table">
+                    <thead>
+                        <tr>
+                            <th>Hình ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Giá bán</th>
+                            <th class="text-center">Số lượng</th>
+                            <th>Thành tiền</th>
+                            <th class="text-center">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            // Tính thành tiền của từng món
+                            var thanhTien = item.SoLuong * item.MaSpNavigation.GiaBan;
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.MaSpNavigation.HinhAnh))
+                                    {
+                                        <img src="@item.MaSpNavigation.HinhAnh" alt="@item.MaSpNavigation.TenSp" 
+                                             style="width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.1));" />
+                                    }
+                                </td>
+                                <td class="fw-bold fs-5" style="color: var(--pen-blue, #204080);">@item.MaSpNavigation.TenSp</td>
+                                <td class="text-danger fw-bold">@item.MaSpNavigation.GiaBan.ToString("#,##0") đ</td>
+                                <td class="text-center fs-5">@item.SoLuong</td>
+                                <td class="text-danger fw-bold fs-5">@thanhTien.ToString("#,##0") đ</td>
+                                <td class="text-center">
+                                    <a asp-action="RemoveFromCart" 
+                                       asp-route-idGioHang="@item.MaGioHang" 
+                                       asp-route-idSanPham="@item.MaSp" 
+                                       class="hand-drawn-btn btn-delete text-decoration-none">
+                                        <i class="bi bi-trash"></i> Xóa
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4" class="text-end fw-bold fs-4 pt-4 pb-0">Tổng thanh toán:</td>
+                            <td colspan="2" class="text-danger fw-bold fs-3 pt-4 pb-0">
+                                @Model.Sum(m => m.SoLuong * m.MaSpNavigation.GiaBan).ToString("#,##0") đ
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-end mt-5 gap-3">
+            <a asp-controller="SanPham" asp-action="Index" class="hand-drawn-btn btn-continue fs-5">
+                <i class="bi bi-arrow-return-left me-1"></i> Mua thêm món khác
+            </a>
+            <a asp-controller="DonHang" asp-action="Checkout" class="hand-drawn-btn btn-checkout fs-5">
+                <i class="bi bi-pencil-square me-1"></i> Chốt đơn ngay!
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="empty-cart-note text-center">
+            <div class="card-tape" style="top: -15px; width: 80px; transform: translateX(-50%) rotate(-4deg);"></div>
+            <i class="bi bi-bag-x" style="font-size: 4rem; color: #888;"></i>
+            <h3 class="brand-font mt-3 mb-2" style="color: var(--pencil-black, #2c2c2c);">Ối, túi đồ trống trơn!</h3>
+            <p class="fs-5 text-muted mb-4">Bạn chưa nhặt món đồ nào vào túi cả. Đi săn sale thôi nào!</p>
+            <a asp-controller="SanPham" asp-action="Index" class="hand-drawn-btn" style="background-color: var(--marker-red, #dc3545); color: white;">
+                <i class="bi bi-shop me-1"></i> Dạo quanh cửa hàng
+            </a>
+        </div>
+    }
+</div>
